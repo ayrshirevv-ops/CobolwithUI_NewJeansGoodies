@@ -13,9 +13,25 @@ const contentTypes = {
 };
 
 const startingProducts = [
-  { id: 'espresso-machine', name: 'Espresso machine', priceCents: 18500, stock: 8 },
-  { id: 'ceramic-mug', name: 'Ceramic mug', priceCents: 1250, stock: 12 },
-  { id: 'coffee-beans', name: 'Coffee beans', priceCents: 1600, stock: 20 },
+  // 1. New Jeans (1st EP)
+  { id: 'new-jeans-weverse', name: 'New Jeans (Weverse Ver.)', priceCents: 69000, stock: 15 },
+  { id: 'new-jeans-bluebook', name: 'New Jeans (Bluebook Ver.)', priceCents: 130000, stock: 10 },
+  
+  // 2. OMG (1st Single)
+  { id: 'omg-weverse', name: 'OMG (Weverse Ver.)', priceCents: 92000, stock: 15 },
+  { id: 'omg-message', name: 'OMG (Message Card Ver.)', priceCents: 144500, stock: 10 },
+  
+  // 3. Get Up (2nd EP)
+  { id: 'get-up-weverse', name: 'Get Up (Weverse Ver.)', priceCents: 61000, stock: 20 },
+  { id: 'get-up-bunny', name: 'Get Up (Bunny Beach Bag Ver.)', priceCents: 157000, stock: 10 },
+  
+  // 4. How Sweet (Double Single)
+  { id: 'how-sweet-weverse', name: 'How Sweet (Weverse Ver.)', priceCents: 70000, stock: 15 },
+  { id: 'how-sweet-standard', name: 'How Sweet (Standard Ver.)', priceCents: 249500, stock: 8 },
+  
+  // 5. Supernatural (Japanese Single)
+  { id: 'supernatural-weverse', name: 'Supernatural (Weverse Ver.)', priceCents: 121000, stock: 12 },
+  { id: 'supernatural-murakami', name: 'Supernatural (Murakami Bag Ver.)', priceCents: 320000, stock: 5 }
 ];
 let products = startingProducts.map((product) => ({ ...product }));
 let checkoutQueue = Promise.resolve();
@@ -124,7 +140,7 @@ async function performCheckout(body) {
     return { status: 409, body: { error: output.slice('ERROR|'.length) } };
   }
 
-  const result = /^OK\|(\d{6})\|(\d{6})\|(\d{6})\|(\d{15})$/.exec(output);
+  const result = /^OK\|(\d{6})\|(\d{6})\|(\d{6})\|(\d{6})\|(\d{6})\|(\d{6})\|(\d{6})\|(\d{6})\|(\d{6})\|(\d{6})\|(\d{15})$/.exec(output);
   if (!result) {
     return {
       status: 502,
@@ -132,22 +148,29 @@ async function performCheckout(body) {
     };
   }
 
-  const newStocks = result.slice(1, 4).map(Number);
-  const totalCents = Number(result[4]);
+  const newStocks = result.slice(1, 11).map(Number);
+  const totalCents = Number(result[11]);
   if (orderItems.some((item, index) => newStocks[index] !== item.stock - item.quantity)) {
     return { status: 502, body: { error: 'COBOL returned inconsistent stock values.' } };
   }
 
   products = products.map((product, index) => ({ ...product, stock: newStocks[index] }));
-  const receiptItems = orderItems
+    const receiptItems = orderItems
     .filter((item) => item.quantity > 0)
-    .map((item) => ({
-      id: item.id,
-      name: item.name,
-      quantity: item.quantity,
-      priceCents: item.priceCents,
-      lineTotalCents: item.quantity * item.priceCents,
-    }));
+    .map((item) => {
+      const fullLineTotal = item.quantity * item.priceCents;
+      const discountedLineTotal = item.quantity >= 3 
+        ? Math.floor(fullLineTotal * 0.9) 
+        : fullLineTotal;
+      
+      return {
+        id: item.id,
+        name: item.name,
+        quantity: item.quantity,
+        priceCents: item.priceCents,
+        lineTotalCents: discountedLineTotal, 
+      };
+    });
 
   return {
     status: 200,

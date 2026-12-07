@@ -1,7 +1,14 @@
 const previewProducts = [
-  { id: 'espresso-machine', name: 'Espresso machine', priceCents: 18500, stock: 8, image: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=300&q=80', description: 'A little ritual, made at home.' },
-  { id: 'ceramic-mug', name: 'Ceramic mug', priceCents: 1250, stock: 12, image: 'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=300&q=80', description: 'Hand-finished stoneware.' },
-  { id: 'coffee-beans', name: 'Coffee beans', priceCents: 1600, stock: 20, image: 'https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=300&q=80', description: 'A bright, balanced house roast.' },
+  { id: 'new-jeans-weverse', name: 'New Jeans (Weverse Ver.)', priceCents: 48000, stock: 20, image: 'pics/nj_weverse.png', description: 'The debut EP that started it all.' },
+  { id: 'new-jeans-bluebook', name: 'New Jeans (Bluebook Ver.)', priceCents: 93000, stock: 10, image: 'pics/nj_bluebook.png', description: 'Standard version with photobook.' },
+  { id: 'omg-weverse', name: 'OMG (Weverse Ver.)', priceCents: 69000, stock: 15, image: 'pics/omg_weverse.png', description: 'Their first single album.' },
+  { id: 'omg-message', name: 'OMG (Message Card Ver.)', priceCents: 61000, stock: 12, image: 'pics/omg_msgcard.png', description: 'Includes exclusive message cards.' },
+  { id: 'get-up-weverse', name: 'Get Up (Weverse Ver.)', priceCents: 48000, stock: 20, image: 'pics/getup_weverse.png', description: 'Summer vibes with the 2nd EP.' },
+  { id: 'get-up-bunny', name: 'Get Up (Bunny Beach Bag Ver.)', priceCents: 105000, stock: 10, image: 'pics/getup_bunnybeachbag.png', description: 'Special edition with beach bag.' },
+  { id: 'how-sweet-weverse', name: 'How Sweet (Weverse Ver.)', priceCents: 70000, stock: 15, image: 'pics/howsweet_weverse.png', description: 'Double single album.' },
+  { id: 'how-sweet-standard', name: 'How Sweet (Standard Ver.)', priceCents: 105000, stock: 8, image: 'pics/howsweet_standardver.png', description: 'Premium standard edition.' },
+  { id: 'supernatural-weverse', name: 'Supernatural (Weverse Ver.)', priceCents: 60000, stock: 12, image: 'pics/supernatural_weverse.png', description: 'Japanese single album.' },
+  { id: 'supernatural-murakami', name: 'Supernatural (Murakami Bag Ver.)', priceCents: 95000, stock: 5, image: 'pics/supernatural_murakami.png', description: 'Limited edition Murakami collab.' },
 ];
 
 let products = previewProducts.map((product) => ({ ...product }));
@@ -21,7 +28,7 @@ const previewNotice = document.querySelector('#preview-notice');
 const receipt = document.querySelector('#receipt');
 
 function formatMoney(cents) {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100);
+  return new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(cents / 100);
 }
 
 function renderProducts() {
@@ -31,7 +38,8 @@ function renderProducts() {
 
     const image = document.createElement('img');
     image.className = 'product-image';
-    image.src = product.image || previewProducts.find((item) => item.id === product.id).image;
+    const previewItem = previewProducts.find((item) => item.id === product.id);
+    image.src = product.image || (previewItem ? previewItem.image : '');
     image.alt = product.name;
     image.loading = 'lazy';
 
@@ -40,7 +48,7 @@ function renderProducts() {
     const name = document.createElement('h3');
     name.textContent = product.name;
     const description = document.createElement('p');
-    description.textContent = previewProducts.find((item) => item.id === product.id).description;
+    description.textContent = previewItem ? previewItem.description : 'NewJeans Album';
     const meta = document.createElement('div');
     meta.className = 'product-meta';
     const price = document.createElement('span');
@@ -129,7 +137,11 @@ function changeQuantity(id, change) {
 function render() {
   renderProducts();
   renderBasket();
-  const sold = products.reduce((sum, product) => sum + startingStock.get(product.id) - product.stock, 0);
+  const sold = products.reduce((sum, product) => {
+    const start = startingStock.get(product.id) || 0;
+    // Math.max ensures it never shows a negative number
+    return sum + Math.max(0, start - product.stock);
+  }, 0);
   document.querySelector('#items-sold').textContent = String(sold);
 }
 
